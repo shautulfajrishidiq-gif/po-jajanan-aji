@@ -26,9 +26,9 @@ h1,h2,h3{margin:0}
 .hidden{display:none!important}
 
 /* header */
-.top{background:var(--brown);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 62px}
-.top-in,.pills{max-width:520px;margin:0 auto;padding:0 16px}
-.top-in{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hdr{background:var(--brown);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 62px}
+.hdr-in,.pills{max-width:520px;margin:0 auto;padding:0 16px}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .who{display:flex;align-items:center;gap:11px;min-width:0}
 .av{width:42px;height:42px;border-radius:50%;background:var(--cream);color:var(--brown);display:grid;place-items:center;
   font-weight:900;font-size:16px;flex:none}
@@ -148,9 +148,9 @@ a.btn{display:block;text-align:center;text-decoration:none}
 
 /* cart list */
 .ci{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
-.ci .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ci .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .ci .top b{font-weight:900}
-.ci .top span{font-weight:800;color:var(--pink2);white-space:nowrap}
+.ci .top span{font-weight:800;color:var(--brown);background:var(--pinkbg);border-radius:999px;padding:2px 10px;white-space:nowrap;font-size:13.5px}
 .ci ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;color:var(--brown2)}
 .ci .act{display:flex;gap:8px;margin-top:8px;align-items:center}
 .lnk{font-size:13px;font-weight:800;color:var(--brown);background:var(--pinkbg);border-radius:10px;padding:5px 10px}
@@ -177,8 +177,8 @@ footer{text-align:center;color:var(--brown2);font-size:12.5px;margin-top:30px}
 </head>
 <body>
 
-<header class="top">
-  <div class="top-in">
+<header class="hdr">
+  <div class="hdr-in">
     <div class="who">
       <div class="av" id="av">LC</div>
       <div class="wt"><b id="brand">Ladys.Cath</b><span>Open PO · Bomboloni &amp; Risol</span></div>
@@ -509,7 +509,7 @@ function renderCart(){
   let h = '';
   state.boxes.forEach(b => {
     const bx = boxById(b.boxId);
-    h += `<div class="ci"><div class="top"><b>${esc(bx.name)} (${bx.pcs} pcs)</b><span>${rp(bx.price)}</span></div>
+    h += `<div class="ci"><div class="top"><b>${esc(bx.name)}</b><span class="pc">${bx.pcs} pcs</span></div>
       <ul>${boxLines(b).map(l => `<li>${esc(l.name)} × ${l.q}</li>`).join('')}</ul>
       <div class="act">
         <button class="lnk" data-act="i-edit" data-uid="${b.uid}">Ubah rasa</button>
@@ -519,8 +519,8 @@ function renderCart(){
   });
   M.risol.forEach(r => {
     const q = risolQty(r.id); if(!q) return;
-    h += `<div class="ci"><div class="top"><b>${esc(r.name)}</b><span>${rp(q*r.price)}</span></div>
-      <div class="act"><div class="step">
+    h += `<div class="ci"><div class="top"><b>${esc(r.name)}</b>
+      <div class="step">
         <button data-act="r-dec" data-id="${esc(r.id)}" aria-label="Kurangi">−</button><output>${q}</output>
         <button data-act="r-inc" data-id="${esc(r.id)}" aria-label="Tambah" ${(availRisol(r.id) <= 0 || q >= 99)?'disabled':''}>+</button></div></div></div>`;
   });
