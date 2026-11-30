@@ -107,6 +107,9 @@ details.po[open]>summary::after{transform:rotate(90deg)}
 .mth small{font-size:10px;font-weight:800;color:var(--brown2)}
 .mi .nm{flex:1;min-width:0}
 .mi .nm b{display:block;font-weight:900;font-size:14.5px;word-break:break-word}
+.mi .nw{display:inline-block;vertical-align:1px;margin-left:6px;background:var(--pink2);color:#fff;border-radius:6px;font-size:10.5px;font-weight:800;padding:1px 6px}
+label.chk{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;margin:14px 2px 0}
+label.chk input{width:22px;height:22px;padding:0;margin:0;flex:none;accent-color:var(--pink2)}
 .mi .nm small{color:var(--brown2);font-weight:700;font-size:12.5px}
 .mi .toggle{width:46px;height:26px}
 .mi .toggle::after{width:20px;height:20px}
@@ -222,6 +225,7 @@ a.lnk{color:var(--blue);font-weight:800}
       <div id="fKuota"><label for="mKuota">Batas stok (pcs)</label><input id="mKuota" inputmode="numeric" placeholder="tanpa batas" autocomplete="off"></div>
     </div>
     <div id="fColor"><label for="mColor">Warna chip</label><input id="mColor" type="color" value="#cccccc"></div>
+    <div id="fBaru"><label class="chk" for="mBaru"><input type="checkbox" id="mBaru"> Tandai "Baru" (muncul badge di halaman pelanggan)</label></div>
     <div id="fFoto">
       <label>Foto</label>
       <div class="ph" id="mPh">Belum ada foto</div>
@@ -452,7 +456,7 @@ function renderMenu(){
     return `<div class="msec"><span>${title}</span><small>${list.length} ${noun}</small></div>` +
       list.map(x => `<div class="mi ${x.aktif ? '' : 'off'}" data-type="${type}" data-id="${esc(x.id)}">
         ${thumb(type, x)}
-        <div class="nm"><b>${esc(x.name)}</b><small>${esc(itemSub(type, x))}${x.aktif ? '' : ' · disembunyikan'}</small></div>
+        <div class="nm"><b>${esc(x.name)}${x.baru ? '<span class="nw">Baru</span>' : ''}</b><small>${esc(itemSub(type, x))}${x.aktif ? '' : ' · disembunyikan'}</small></div>
         <button class="toggle ${x.aktif ? 'on' : ''}" data-act="tg" role="switch" aria-checked="${x.aktif ? 'true' : 'false'}" aria-label="Tampilkan ${esc(x.name)}"></button>
         <button class="ib" data-act="edit" aria-label="Ubah ${esc(x.name)}">✎</button>
       </div>`).join('') +
@@ -494,6 +498,8 @@ function openEdit(type, id){
   $('#fPcs').classList.toggle('hidden', type !== 'box');
   $('#fKuota').classList.toggle('hidden', type === 'box');
   $('#fColor').classList.toggle('hidden', type !== 'rasa');
+  $('#fBaru').classList.toggle('hidden', type === 'box');
+  $('#mBaru').checked = !!(cur && cur.baru);
   $('#fFoto').classList.toggle('hidden', type !== 'risol');
   $('#mFile').value = ''; $('#mErr').classList.add('hidden');
   showFoto();
@@ -539,6 +545,7 @@ async function saveEdit(){
   }
   if(t !== 'box'){ const k = digits($('#mKuota').value); body.kuota = k === '' ? '' : Number(k); }
   if(t === 'rasa') body.color = $('#mColor').value;
+  if(t !== 'box') body.baru = $('#mBaru').checked;
   if(t === 'risol'){
     if(typeof editing.foto === 'string') body.foto = editing.foto;
     else if(editing.foto === null) body.removeFoto = true;
