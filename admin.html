@@ -63,7 +63,11 @@ label{display:block;font-size:13px;font-weight:800;margin:12px 2px 4px}
 .oc .ln div.i{padding-left:14px;font-size:13px}
 .oc .ln div.m{font-weight:800;color:var(--brown);margin-top:3px}
 .oc .cat{margin-top:6px;font-size:13px;background:var(--pinkbg);border-radius:10px;padding:6px 10px;word-break:break-word}
-.oc .f{display:flex;gap:8px;align-items:center;margin-top:10px}
+.oc .f{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pb{background:#fff;border:1.5px solid var(--line);color:var(--brown2)}
+.pb.cek{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.pb.lunas{background:var(--okbg);color:var(--ok);border-color:transparent}
+.lunasbtn{background:var(--brown);color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
 .oc select{width:auto;flex:1;padding:8px 10px;font-weight:800}
 .empty{text-align:center;color:var(--brown2);padding:30px 0}
 
@@ -329,9 +333,11 @@ async function loadOrders(){
 }
 function renderOrders(){
   const counts = {Semua: orders.length}; STATUSES.forEach(s => counts[s] = orders.filter(o => o.status === s).length);
-  $('#chips').innerHTML = ['Semua', ...STATUSES].map(s => `<button data-st="${s}" class="${statusFilter === s ? 'on' : ''}">${s} ${counts[s]}</button>`).join('');
+  const perluCek = o => o.status === 'Baru' && o.bayar === 'QRIS - menunggu dicek';
+  counts['Perlu dicek'] = orders.filter(perluCek).length;
+  $('#chips').innerHTML = ['Semua', 'Perlu dicek', ...STATUSES].map(s => `<button data-st="${s}" class="${statusFilter === s ? 'on' : ''}">${s} ${counts[s]}</button>`).join('');
   const needle = q.trim().toLowerCase();
-  const list = orders.filter(o => (statusFilter === 'Semua' || o.status === statusFilter) && (!needle || o.nama.toLowerCase().includes(needle) || o.id.toLowerCase().includes(needle)));
+  const list = orders.filter(o => (statusFilter === 'Semua' || (statusFilter === 'Perlu dicek' ? perluCek(o) : o.status === statusFilter)) && (!needle || o.nama.toLowerCase().includes(needle) || o.id.toLowerCase().includes(needle)));
   if(!list.length){ $('#orders').innerHTML = '<div class="empty">Belum ada pesanan</div>'; return; }
   $('#orders').innerHTML = list.map(o => {
     let n = 0;
@@ -342,6 +348,8 @@ function renderOrders(){
       <div class="ln">${ln}</div>
       ${o.catatan ? `<div class="cat">Catatan: ${esc(o.catatan)}</div>` : ''}
       <div class="f"><span class="pill p-${esc(o.status)}">${esc(o.status)}</span>
+        ${o.bayar ? `<span class="pill pb ${/lunas/.test(o.bayar) ? 'lunas' : /dicek/.test(o.bayar) ? 'cek' : ''}">${esc(o.bayar)}</span>` : ''}
+        ${o.status === 'Baru' && /^QRIS/.test(o.bayar || '') && !/lunas/.test(o.bayar) ? `<button class="lunasbtn" data-lunas="${esc(o.id)}">Tandai lunas</button>` : ''}
         <select data-id="${esc(o.id)}" aria-label="Ubah status ${esc(o.id)}">${STATUSES.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
     </div>`;
   }).join('');
@@ -352,7 +360,7 @@ async function setStatus(id, st, sel){
   try{
     const r = await api('adminSetStatus', {id, status:st});
     if(!r.ok){ o.status = old; renderOrders(); toast(r.error || 'Gagal mengubah status'); }
-    else toast(id + ' → ' + st);
+    else { if(r.bayar) o.bayar = r.bayar; renderOrders(); toast(id + ' → ' + st); }
   }catch(e){ o.status = old; renderOrders(); toast('Tidak bisa terhubung'); }
 }
 
@@ -587,6 +595,7 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[d
 $('#selPeriode').addEventListener('change', e => { periode = e.target.value; loadTab(); });
 $('#search').addEventListener('input', e => { q = e.target.value; renderOrders(); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('button[data-st]'); if(b){ statusFilter = b.dataset.st; renderOrders(); } });
+$('#orders').addEventListener('click', e => { const b = e.target.closest('button[data-lunas]'); if(b) setStatus(b.dataset.lunas, 'Lunas', null); });
 $('#orders').addEventListener('change', e => { const s = e.target.closest('select[data-id]'); if(s) setStatus(s.dataset.id, s.value, s); });
 $('#rekap').addEventListener('click', async e => {
   if(e.target.id !== 'btnCopyRekap') return;
