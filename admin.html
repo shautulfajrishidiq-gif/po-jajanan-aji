@@ -67,6 +67,7 @@ label{display:block;font-size:13px;font-weight:800;margin:12px 2px 4px}
 .pb{background:#fff;border:1.5px solid var(--line);color:var(--brown2)}
 .pb.cek{background:var(--warnbg);color:var(--warn);border-color:transparent}
 .pb.lunas{background:var(--okbg);color:var(--ok);border-color:transparent}
+.delbtn{border:1.5px solid #e3b4ad;color:#b3392b;background:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;margin-left:auto}
 .lunasbtn{background:var(--brown);color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
 .oc select{width:auto;flex:1;padding:8px 10px;font-weight:800}
 .empty{text-align:center;color:var(--brown2);padding:30px 0}
@@ -350,9 +351,19 @@ function renderOrders(){
       <div class="f"><span class="pill p-${esc(o.status)}">${esc(o.status)}</span>
         ${o.bayar ? `<span class="pill pb ${/lunas/.test(o.bayar) ? 'lunas' : /dicek/.test(o.bayar) ? 'cek' : ''}">${esc(o.bayar)}</span>` : ''}
         ${o.status === 'Baru' && /^QRIS/.test(o.bayar || '') && !/lunas/.test(o.bayar) ? `<button class="lunasbtn" data-lunas="${esc(o.id)}">Tandai lunas</button>` : ''}
-        <select data-id="${esc(o.id)}" aria-label="Ubah status ${esc(o.id)}">${STATUSES.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+        <select data-id="${esc(o.id)}" aria-label="Ubah status ${esc(o.id)}">${STATUSES.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+        <button class="delbtn" data-del="${esc(o.id)}" aria-label="Hapus ${esc(o.id)}">Hapus</button></div>
     </div>`;
   }).join('');
+}
+async function delOrder(id){
+  const o = orders.find(x => x.id === id); if(!o) return;
+  if(!confirm('Hapus pesanan ' + o.id + ' (' + o.nama + ', ' + rp(o.total) + ')?\nPesanan hilang permanen dan tidak bisa dikembalikan.')) return;
+  try{
+    const r = await api('adminDeleteOrder', {id});
+    if(!r.ok){ toast(r.error || 'Gagal menghapus'); return; }
+    orders = orders.filter(x => x.id !== id); renderOrders(); toast(id + ' dihapus');
+  }catch(e){ toast('Tidak bisa terhubung'); }
 }
 async function setStatus(id, st, sel){
   const o = orders.find(x => x.id === id); if(!o) return;
@@ -595,7 +606,10 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[d
 $('#selPeriode').addEventListener('change', e => { periode = e.target.value; loadTab(); });
 $('#search').addEventListener('input', e => { q = e.target.value; renderOrders(); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('button[data-st]'); if(b){ statusFilter = b.dataset.st; renderOrders(); } });
-$('#orders').addEventListener('click', e => { const b = e.target.closest('button[data-lunas]'); if(b) setStatus(b.dataset.lunas, 'Lunas', null); });
+$('#orders').addEventListener('click', e => {
+  const b = e.target.closest('button[data-lunas]'); if(b) return setStatus(b.dataset.lunas, 'Lunas', null);
+  const d = e.target.closest('button[data-del]'); if(d) delOrder(d.dataset.del);
+});
 $('#orders').addEventListener('change', e => { const s = e.target.closest('select[data-id]'); if(s) setStatus(s.dataset.id, s.value, s); });
 $('#rekap').addEventListener('click', async e => {
   if(e.target.id !== 'btnCopyRekap') return;
