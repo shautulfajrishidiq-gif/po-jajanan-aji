@@ -44,7 +44,7 @@ label{display:block;font-size:13px;font-weight:800;margin:12px 2px 4px}
 
 /* tabs */
 .tabs{display:flex;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:4px;margin:0 0 12px}
-.tabs button{flex:1;padding:9px 2px;border-radius:12px;font-weight:800;font-size:13px;color:var(--brown2);white-space:nowrap}
+.tabs button{flex:1;padding:9px 2px;border-radius:12px;font-weight:800;font-size:12.5px;color:var(--brown2);white-space:nowrap}
 .tabs button.on{background:var(--brown);color:#fff}
 
 /* filters */
@@ -97,6 +97,34 @@ details.po[open]>summary::after{transform:rotate(90deg)}
 .po .oi .cat{margin-top:4px;font-size:12.5px;background:var(--pinkbg);border-radius:10px;padding:5px 9px;word-break:break-word}
 .pill.cur{background:var(--okbg);color:var(--ok)}
 
+/* menu */
+.msec{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 6px;font-weight:900;font-size:15px}
+.msec small{font-weight:700;font-size:12px;color:var(--brown2)}
+.mi{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:8px;margin-bottom:8px}
+.mi.off .nm,.mi.off .mth{opacity:.5}
+.mth{width:48px;height:48px;border-radius:10px;flex:none;background:var(--pinkbg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:15px;overflow:hidden;line-height:1}
+.mth img{width:100%;height:100%;object-fit:cover;display:block}
+.mth small{font-size:10px;font-weight:800;color:var(--brown2)}
+.mi .nm{flex:1;min-width:0}
+.mi .nm b{display:block;font-weight:900;font-size:14.5px;word-break:break-word}
+.mi .nm small{color:var(--brown2);font-weight:700;font-size:12.5px}
+.mi .toggle{width:46px;height:26px}
+.mi .toggle::after{width:20px;height:20px}
+.mi .toggle.on::after{left:23px}
+.mi .ib{width:36px;height:36px;font-size:16px}
+.madd{display:block;width:100%;border:1.5px dashed var(--pink2);border-radius:14px;padding:11px;font-weight:800;color:var(--pink2);background:none}
+.mdl{position:fixed;inset:0;background:rgba(60,35,25,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.mdl .sheet{background:var(--cream);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px 24px}
+.mdl h2{margin:0 0 4px;font-size:18px;font-weight:900}
+.row2{display:flex;gap:10px}
+.row2>div{flex:1;min-width:0}
+.ph{width:100%;aspect-ratio:4/3;max-height:190px;border:1.5px dashed var(--pink2);border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--brown2);font-weight:700;font-size:14px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.pbtns{display:flex;gap:8px;margin-top:8px}
+.pbtns .btn{flex:1;text-align:center;padding:9px 10px;font-size:14px}
+input[type=color]{padding:3px;height:44px}
+
 /* settings */
 .sw{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sw b{font-weight:900}
@@ -132,7 +160,8 @@ a.lnk{color:var(--blue);font-weight:800}
     <div class="tabs" id="tabs">
       <button data-tab="orders" class="on">Pesanan</button>
       <button data-tab="rekap">Rekap</button>
-      <button data-tab="all">Semua PO</button>
+      <button data-tab="all">PO</button>
+      <button data-tab="menu">Menu</button>
       <button data-tab="set">Atur</button>
     </div>
 
@@ -153,6 +182,10 @@ a.lnk{color:var(--blue);font-weight:800}
       <div id="allpo"></div>
     </section>
 
+    <section id="tab-menu" class="hidden">
+      <div id="menuList"></div>
+    </section>
+
     <section id="tab-set" class="hidden">
       <div class="card">
         <div class="sw"><div><b>PO dibuka</b><div class="hint" id="swHint"></div></div><button class="toggle" id="swOpen" role="switch" aria-label="PO dibuka"></button></div>
@@ -171,10 +204,40 @@ a.lnk{color:var(--blue);font-weight:800}
       </div>
       <div class="card">
         <h2>Menu, harga, kuota</h2>
-        <div class="hint" style="margin:0 0 8px">Diubah langsung di Google Sheet (sheet Rasa, Box, Risol). Perubahan tampil di halaman pelanggan setelah dimuat ulang.</div>
+        <div class="hint" style="margin:0 0 8px">Tambah dan ubah varian, harga, kuota, dan foto lewat tab Menu. Google Sheet (sheet Rasa, Box, Risol) tetap bisa dipakai. Perubahan tampil di halaman pelanggan setelah dimuat ulang.</div>
         <a class="lnk" id="sheetLink" href="#" target="_blank" rel="noopener">Buka Google Sheet</a>
       </div>
     </section>
+  </div>
+</div>
+<div class="mdl hidden" id="mdl" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <h2 id="mTitle"></h2>
+    <label for="mName">Nama</label>
+    <input id="mName" maxlength="40" autocomplete="off">
+    <div id="fSub"><label for="mSub">Deskripsi (boleh kosong)</label><input id="mSub" maxlength="60" autocomplete="off"></div>
+    <div class="row2">
+      <div id="fPrice"><label for="mPrice">Harga</label><input id="mPrice" inputmode="numeric" placeholder="4000" autocomplete="off"></div>
+      <div id="fPcs"><label for="mPcs">Isi box (pcs)</label><input id="mPcs" inputmode="numeric" placeholder="6" autocomplete="off"></div>
+      <div id="fKuota"><label for="mKuota">Batas stok (pcs)</label><input id="mKuota" inputmode="numeric" placeholder="tanpa batas" autocomplete="off"></div>
+    </div>
+    <div id="fColor"><label for="mColor">Warna chip</label><input id="mColor" type="color" value="#cccccc"></div>
+    <div id="fFoto">
+      <label>Foto</label>
+      <div class="ph" id="mPh">Belum ada foto</div>
+      <div class="pbtns">
+        <label class="btn ghost" for="mFile" style="margin:0" id="mPick">Pilih foto</label>
+        <button class="btn ghost hidden" id="mDelFoto" type="button">Hapus foto</button>
+      </div>
+      <input class="vh" type="file" id="mFile" accept="image/*">
+      <div class="hint">Dari galeri atau kamera. Otomatis dipotong 4:3 dan dikecilkan.</div>
+    </div>
+    <div class="err hidden" id="mErr"></div>
+    <div style="height:14px"></div>
+    <div class="row2">
+      <button class="btn ghost" id="mCancel" type="button">Batal</button>
+      <button class="btn pink" id="mSave" type="button">Simpan</button>
+    </div>
   </div>
 </div>
 <div class="toast hidden" id="toast"></div>
@@ -366,18 +429,142 @@ async function loadAll(){
     </details>`).join('') : '<div class="empty">Belum ada PO</div>';
 }
 
+/* ---- menu (tambah / ubah varian) ---- */
+let menuData = null, editing = null;
+const SECS = [['risol','Risol','varian'],['rasa','Rasa bomboloni','rasa'],['box','Box','box']];
+const okFoto = f => typeof f === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f);
+const okColor = c => /^#[0-9a-fA-F]{6}$/.test(String(c)) ? c : '#cccccc';
+function itemSub(type, x){
+  const k = x.kuota !== null && x.kuota !== undefined ? ` · batas ${x.kuota}` : '';
+  if(type === 'box') return `${x.pcs} pcs · ${rp(x.price)}`;
+  if(type === 'risol') return rp(x.price) + k;
+  return (x.kuota !== null && x.kuota !== undefined) ? `batas ${x.kuota} pcs` : 'tanpa batas';
+}
+function thumb(type, x){
+  if(type === 'risol') return okFoto(x.foto) ? `<div class="mth"><img src="${esc(x.foto)}" alt=""></div>` : `<div class="mth">🌯</div>`;
+  if(type === 'rasa') return `<div class="mth" style="background:${okColor(x.color)}"></div>`;
+  return `<div class="mth">${Number(x.pcs)}<small>pcs</small></div>`;
+}
+function renderMenu(){
+  if(!menuData) return;
+  $('#menuList').innerHTML = SECS.map(([type, title, noun]) => {
+    const list = menuData[type] || [];
+    return `<div class="msec"><span>${title}</span><small>${list.length} ${noun}</small></div>` +
+      list.map(x => `<div class="mi ${x.aktif ? '' : 'off'}" data-type="${type}" data-id="${esc(x.id)}">
+        ${thumb(type, x)}
+        <div class="nm"><b>${esc(x.name)}</b><small>${esc(itemSub(type, x))}${x.aktif ? '' : ' · disembunyikan'}</small></div>
+        <button class="toggle ${x.aktif ? 'on' : ''}" data-act="tg" role="switch" aria-checked="${x.aktif ? 'true' : 'false'}" aria-label="Tampilkan ${esc(x.name)}"></button>
+        <button class="ib" data-act="edit" aria-label="Ubah ${esc(x.name)}">✎</button>
+      </div>`).join('') +
+      `<button class="madd" data-act="add" data-type="${type}">+ Tambah ${type === 'risol' ? 'varian risol' : type === 'rasa' ? 'rasa bomboloni' : 'box'}</button>`;
+  }).join('');
+}
+async function loadMenu(){
+  const r = await api('adminGetMenu');
+  if(!r.ok){ if(/PIN/i.test(r.error||'')) return logout(); toast(r.error); return; }
+  menuData = r; renderMenu();
+}
+async function toggleItem(type, id){
+  const x = (menuData[type] || []).find(i => i.id === id); if(!x) return;
+  const want = !x.aktif; x.aktif = want; renderMenu();
+  try{
+    const r = await api('adminSetActive', {type, id, aktif: want});
+    if(!r.ok){ x.aktif = !want; renderMenu(); toast(r.error || 'Gagal menyimpan'); }
+    else toast(want ? x.name + ' ditampilkan' : x.name + ' disembunyikan');
+  }catch(e){ x.aktif = !want; renderMenu(); toast('Tidak bisa terhubung'); }
+}
+function showFoto(){
+  const ph = $('#mPh'), f = editing.foto;
+  const shown = f === null ? '' : (f !== undefined ? f : (editing.cur && editing.cur.foto) || '');
+  ph.innerHTML = okFoto(shown) ? `<img src="${esc(shown)}" alt="">` : 'Belum ada foto';
+  $('#mDelFoto').classList.toggle('hidden', !okFoto(shown));
+}
+function openEdit(type, id){
+  const cur = id ? (menuData[type] || []).find(i => i.id === id) : null;
+  editing = {type, id: id || null, cur, foto: undefined};
+  const noun = type === 'risol' ? 'varian risol' : type === 'rasa' ? 'rasa bomboloni' : 'box';
+  $('#mTitle').textContent = cur ? 'Ubah ' + cur.name : 'Tambah ' + noun;
+  $('#mName').value = cur ? cur.name : ''; $('#mSub').value = cur ? (cur.sub || '') : '';
+  $('#mPrice').value = cur && cur.price !== undefined ? cur.price : '';
+  $('#mPcs').value = cur && cur.pcs ? cur.pcs : '';
+  $('#mKuota').value = cur && cur.kuota !== null && cur.kuota !== undefined ? cur.kuota : '';
+  $('#mColor').value = cur ? okColor(cur.color) : '#f4a3b8';
+  $('#fSub').classList.toggle('hidden', type !== 'risol');
+  $('#fPrice').classList.toggle('hidden', type === 'rasa');
+  $('#fPcs').classList.toggle('hidden', type !== 'box');
+  $('#fKuota').classList.toggle('hidden', type === 'box');
+  $('#fColor').classList.toggle('hidden', type !== 'rasa');
+  $('#fFoto').classList.toggle('hidden', type !== 'risol');
+  $('#mFile').value = ''; $('#mErr').classList.add('hidden');
+  showFoto();
+  $('#mdl').classList.remove('hidden');
+  if(!cur) setTimeout(() => { try{ $('#mName').focus(); }catch(e){} }, 50);
+}
+function closeEdit(){ $('#mdl').classList.add('hidden'); editing = null; }
+function mErr(m){ const e = $('#mErr'); e.textContent = m || ''; e.classList.toggle('hidden', !m); }
+async function compress(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Foto tidak bisa dibaca. Coba foto lain.')); i.src = url; });
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if(!iw || !ih) throw new Error('Foto tidak bisa dibaca. Coba foto lain.');
+    const ratio = 4 / 3;
+    let sw = iw, sh = Math.round(iw / ratio);
+    if(sh > ih){ sh = ih; sw = Math.round(ih * ratio); }
+    const sx = Math.round((iw - sw) / 2), sy = Math.round((ih - sh) / 2);
+    for(const [w, qual] of [[560,.72],[480,.64],[420,.56],[360,.5],[300,.45]]){
+      const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w / ratio);
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      const d = c.toDataURL('image/jpeg', qual);
+      if(d.length <= 38000) return d;
+    }
+    throw new Error('Foto terlalu rumit untuk dikecilkan. Coba foto lain.');
+  } finally { URL.revokeObjectURL(url); }
+}
+async function saveEdit(){
+  if(!editing) return;
+  const t = editing.type, digits = v => String(v).replace(/\D/g, '');
+  const name = $('#mName').value.trim();
+  if(!name) return mErr('Isi nama dulu');
+  const body = {type: t, id: editing.id, name};
+  if(t === 'risol'){ body.sub = $('#mSub').value.trim(); }
+  if(t === 'risol' || t === 'box'){
+    const p = digits($('#mPrice').value); if(!p) return mErr('Isi harga (angka saja)');
+    body.price = Number(p);
+  }
+  if(t === 'box'){
+    const p = digits($('#mPcs').value); if(!p || Number(p) < 1) return mErr('Isi jumlah pcs dalam box');
+    body.pcs = Number(p);
+  }
+  if(t !== 'box'){ const k = digits($('#mKuota').value); body.kuota = k === '' ? '' : Number(k); }
+  if(t === 'rasa') body.color = $('#mColor').value;
+  if(t === 'risol'){
+    if(typeof editing.foto === 'string') body.foto = editing.foto;
+    else if(editing.foto === null) body.removeFoto = true;
+  }
+  mErr(''); const b = $('#mSave'); b.disabled = true; b.textContent = 'Menyimpan…';
+  try{
+    const r = await api('adminSaveItem', body);
+    if(!r.ok){ if(/PIN/i.test(r.error||'')){ closeEdit(); return logout(); } mErr(r.error || 'Gagal menyimpan'); return; }
+    menuData = r; renderMenu(); closeEdit(); toast('Tersimpan ✓');
+  }catch(e){ mErr('Tidak bisa terhubung. Coba lagi.'); }
+  finally{ b.disabled = false; b.textContent = 'Simpan'; }
+}
+
 /* ---- tab ---- */
 async function loadTab(){
   try{
     if(tab === 'orders') await loadOrders();
     else if(tab === 'rekap') await loadRekap();
     else if(tab === 'all') await loadAll();
+    else if(tab === 'menu') await loadMenu();
   }catch(e){ toast('Tidak bisa terhubung'); }
 }
 function setTab(t){
   tab = t;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  ['orders','rekap','all','set'].forEach(k => $('#tab-' + k).classList.toggle('hidden', k !== t));
+  ['orders','rekap','all','menu','set'].forEach(k => $('#tab-' + k).classList.toggle('hidden', k !== t));
   loadTab();
 }
 
@@ -406,6 +593,23 @@ $('#allpo').addEventListener('click', async e => {
   const b = e.target.closest('button[data-copy]'); if(!b) return;
   try{ await navigator.clipboard.writeText(allTexts[Number(b.dataset.copy)]); toast('Rekap disalin ✓'); }catch(_){ toast('Gagal menyalin'); }
 });
+$('#menuList').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const row = b.closest('.mi'), type = b.dataset.type || (row && row.dataset.type), id = row && row.dataset.id;
+  if(b.dataset.act === 'tg') toggleItem(type, id);
+  else if(b.dataset.act === 'edit') openEdit(type, id);
+  else if(b.dataset.act === 'add') openEdit(type, null);
+});
+$('#mCancel').addEventListener('click', closeEdit);
+$('#mdl').addEventListener('click', e => { if(e.target.id === 'mdl') closeEdit(); });
+$('#mSave').addEventListener('click', saveEdit);
+$('#mDelFoto').addEventListener('click', () => { if(editing){ editing.foto = null; $('#mFile').value = ''; showFoto(); } });
+$('#mFile').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if(!f || !editing) return;
+  mErr(''); const ph = $('#mPh'); ph.textContent = 'Memproses foto…';
+  try{ editing.foto = await compress(f); }catch(err){ mErr(err.message || 'Foto tidak bisa dibaca'); }
+  if(editing) showFoto();
+});
 $('#swOpen').addEventListener('click', () => { if(settings) saveSettings({po_buka: !settings.po_buka}, !settings.po_buka ? 'PO dibuka' : 'PO ditutup'); });
 $('#btnSave').addEventListener('click', async () => {
   const w = $('#sWaktu').value.replace('T', ' ');
@@ -413,7 +617,7 @@ $('#btnSave').addEventListener('click', async () => {
   await saveSettings({periode:$('#sPeriode').value, tutup_teks:$('#sTeks').value, tutup_waktu:w});
   b.disabled = false;
 });
-setInterval(() => { if(!document.hidden && pin && !$('#app').classList.contains('hidden') && tab !== 'set') loadTab(); }, 60000);
+setInterval(() => { if(!document.hidden && pin && !$('#app').classList.contains('hidden') && tab !== 'set' && tab !== 'menu') loadTab(); }, 60000);
 
 /* ---- init ---- */
 (async function init(){
