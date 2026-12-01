@@ -595,12 +595,15 @@ function openCart(){ renderCart(); $('#ovCart').classList.remove('hidden'); }
 function closeCart(){ $('#ovCart').classList.add('hidden'); }
 
 /* ---- kirim pesanan ---- */
+function fixLine(l){   // baris box -> awali "Bomboloni" (aman dipanggil berulang)
+  return (!l.startsWith('   ') && / pcs\) — /.test(l) && !/^bomboloni/i.test(l)) ? 'Bomboloni ' + l : l;
+}
 function buildText(o){
   const L = [`${GREETING}, aku mau pesan PO 🍩🌯`, ''];
   if(o.id) L.push('*No. pesanan:* ' + o.id);
   L.push('*Nama:* ' + o.nama, '', '*Pesanan:*');
   let n = 0;
-  o.lines.forEach(l => L.push(l.startsWith('   ') ? l : `${++n}. ${l}`));
+  o.lines.forEach(l => L.push(l.startsWith('   ') ? l : `${++n}. ${fixLine(l)}`));
   L.push('', '*Total: ' + rp(o.total) + '*');
   if(o.bayar === 'sudah') L.push('*Pembayaran:* Sudah bayar QRIS ' + rp(o.total) + ' ✅ (mohon dicek)');
   else L.push('*Pembayaran:* Bayar nanti (saat barang diterima)');
@@ -737,7 +740,7 @@ function finishOrder(o){
   else h += `<div class="note" id="dnPay" style="background:#fff;border:1.5px solid var(--line)">Bayar nanti<small>Bayar saat barang diterima</small></div>`;
   h += `<p style="margin:0 0 10px;font-size:14px;color:var(--brown2)">Membuka WhatsApp otomatis… Kalau tidak terbuka, tekan tombol hijau di bawah, lalu kirim pesannya supaya pesananmu dikonfirmasi.</p>`;
   let n = 0, li = '';
-  o.lines.forEach(l => { li += l.startsWith('   ') ? `<div style="font-size:13px;color:var(--brown2);padding-left:14px">${esc(l.trim())}</div>` : `<div style="font-weight:800;margin-top:6px">${++n}. ${esc(l)}</div>`; });
+  o.lines.forEach(l => { li += l.startsWith('   ') ? `<div style="font-size:13px;color:var(--brown2);padding-left:14px">${esc(l.trim())}</div>` : `<div style="font-weight:800;margin-top:6px">${++n}. ${esc(fixLine(l))}</div>`; });
   h += `<div class="ci">${li}</div><div class="total"><span>Total</span><span>${rp(o.total)}</span></div>`;
   $('#dnBody').innerHTML = h;
   $('#dnTitle').textContent = o.id ? 'Pesanan ' + o.id : 'Pesanan';
