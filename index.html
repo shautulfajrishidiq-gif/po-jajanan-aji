@@ -207,6 +207,39 @@ footer{text-align:center;color:var(--brown2);font-size:12.5px;margin-top:30px}
 .qrbox .mn{color:var(--brown2);font-weight:700;font-size:13px}
 .steps{margin:12px 0 4px;padding-left:20px;font-size:13.5px;color:var(--brown2);font-weight:700;line-height:1.5}
 .note.wait{background:#fff3dc;color:#8a5a00}
+/* pesananku */
+.cats button{position:relative}
+.cats .bdg{position:absolute;top:-6px;left:calc(50% + 12px);background:var(--pink2);color:#fff;border-radius:99px;font-size:11.5px;font-weight:900;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px;border:2px solid var(--cream);font-style:normal}
+.sh-head .bk{width:34px;height:34px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);font-size:17px;font-weight:900;margin-right:8px;flex:none}
+.sh-head h3{flex:1}
+.mmu{font-size:12.5px;color:var(--brown2);font-weight:700;margin:2px 0}
+.mc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.mc.tap{cursor:pointer}.mc.tap:active{background:var(--pinkbg)}
+.mc.soft{background:#fbf1ea}
+.mr{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mr b{font-size:15.5px;font-weight:900}
+.mp{font-weight:900;color:var(--pink3)}
+.tg{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;margin:6px 6px 0 0}
+.tg.ok{background:var(--okbg);color:var(--ok)}.tg.no{background:#fff3dc;color:#8a5a00}.tg.pk{background:var(--pinkbg);color:var(--pink3)}.tg.gy{background:#f3e6dd;color:var(--brown2)}
+.mtl{display:flex;align-items:center;margin:12px 0 4px}
+.mtl i{width:24px;height:24px;border-radius:50%;background:var(--pink2);color:#fff;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;flex:none}
+.mtl i.g{background:var(--line);color:var(--brown2)}
+.mtl u{flex:1;height:2px;background:var(--pink2)}.mtl u.g{background:var(--line)}
+.mtll{display:flex;justify-content:space-between;font-size:11.5px;color:var(--brown2);font-weight:700}
+.mli{font-weight:800;margin-top:6px}
+.msub{font-size:13px;color:var(--brown2);padding-left:14px}
+.mtot{display:flex;justify-content:space-between;border-top:1.5px solid var(--line);margin-top:10px;padding-top:10px;font-weight:900}
+.mwarn{background:#fff3dc;color:#8a5a00;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin:0 0 10px;line-height:1.45}
+.mbad{background:#fdeaea;color:#a03030;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin-top:10px}
+.mfr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1.5px solid var(--line)}
+.mfr:first-of-type{border-top:0}
+.mfr .nm{flex:1;font-weight:800}
+.mfr .stk{display:block}
+.mcnt{font-size:12.5px;font-weight:900;color:var(--ok);white-space:nowrap}.mcnt.bad{color:#b4382a}
+select.mse{width:100%;font:inherit;font-size:15px;font-weight:800;color:var(--brown);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:9px 10px}
+.mlbl{font-size:13px;font-weight:900;margin:14px 2px 6px}
+.madd{width:100%;border:1.5px dashed var(--pink2);border-radius:14px;padding:11px;background:none;color:var(--pink3);font-weight:900;font-size:14px}
+.mrow{display:flex;gap:8px}.mrow>*{flex:1}
 </style>
 </head>
 <body>
@@ -246,7 +279,7 @@ footer{text-align:center;color:var(--brown2);font-size:12.5px;margin-top:30px}
     <button data-act="goto" data-target="risol"><i>🌯</i><span>Risol</span></button>
     <button data-act="goto" data-target="bombo"><i>🍩</i><span>Bomboloni</span></button>
     <button data-act="goto" data-target="flavorChips"><i>🎨</i><span>Rasa</span></button>
-    <button data-act="cart-open"><i>🛒</i><span>Pesanan</span></button>
+    <button data-act="mine-open-list"><i>🧾</i><span>Pesananku</span><b class="bdg hidden" id="mineBadge">0</b></button>
   </nav>
 
   <section class="sec" id="risol">
@@ -333,6 +366,16 @@ footer{text-align:center;color:var(--brown2);font-size:12.5px;margin-top:30px}
     <div class="sh-foot">
       <a class="btn wa big" id="dnWa" href="#" target="_blank" rel="noopener">Lanjut chat WhatsApp</a>
       <div class="row2"><button class="btn ghost" data-act="done-copy">Salin pesan</button><button class="btn ghost" data-act="done-close">Selesai</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov hidden" id="ovMine" data-act="mine-bg">
+  <div class="sheet" id="mineSheet" role="dialog" aria-modal="true" aria-labelledby="mineTitle">
+    <div class="sh-head"><button class="bk hidden" id="mineBack" data-act="mine-back" aria-label="Kembali">←</button><h3 id="mineTitle">Pesananku</h3><button class="x" data-act="mine-close" aria-label="Tutup">✕</button></div>
+    <div class="sh-body" id="mineBody"></div>
+    <div class="sh-foot hidden" id="mineFoot">
+      <div class="mrow"><button class="btn ghost" data-act="mine-back">Batal</button><button class="btn pink" id="mineSaveBtn" data-act="e-save" style="flex:2">Simpan perubahan</button></div>
     </div>
   </div>
 </div>
@@ -699,6 +742,7 @@ function qrPng(text){
   return c.toDataURL('image/png');
 }
 function startPay(o){
+  rememberOrder(o);
   try{ localStorage.setItem('po_pay', JSON.stringify({o, t:Date.now()})); }catch(e){}
   state.boxes = []; state.risol = {}; pending = null; $('#fCatatan').value = '';
   closeCart(); refresh();
@@ -747,6 +791,7 @@ function pollPay(o, n){
 }
 document.querySelectorAll('img[data-aji]').forEach(i => { i.src = AJI; });
 function finishOrder(o){
+  rememberOrder(o);
   lastText = buildText(o);
   const url = 'https://wa.me/' + waNumber() + '?text=' + encodeURIComponent(lastText);
   let h = `<div class="thx"><img src="${AJI}" alt="Aji mengacungkan jempol"><b>Makasih, pesananmu masuk!</b></div>`;
@@ -758,6 +803,7 @@ function finishOrder(o){
   let n = 0, li = '';
   o.lines.forEach(l => { li += l.startsWith('   ') ? `<div style="font-size:13px;color:var(--brown2);padding-left:14px">${esc(l.trim())}</div>` : `<div style="font-weight:800;margin-top:6px">${++n}. ${esc(fixLine(l))}</div>`; });
   h += `<div class="ci">${li}</div><div class="total"><span>Total</span><span>${rp(o.total)}</span></div>`;
+  if(o.tok) h += `<p style="margin:0;font-size:13px;color:var(--brown2);font-weight:700">Mau ubah pesanan? Buka <b>Pesananku</b> di halaman utama sebelum PO tutup.</p>`;
   $('#dnBody').innerHTML = h;
   $('#dnTitle').textContent = o.id ? 'Pesanan ' + o.id : 'Pesanan';
   $('#dnWa').href = url;
@@ -818,12 +864,266 @@ async function loadMenu(){
   }catch(e){} finally { loading = false; }
 }
 
+/* ---- Pesananku (daftar & ubah pesanan, tanpa login; token disimpan di HP) ---- */
+const MINE_KEY = 'po_mine';
+let mine = {screen:'list', data:null, buka:true, sel:null, ro:false, view:null, draft:null, err:'', loading:false, loadErr:false, busy:false, finding:false, findErr:'', fiId:'', fiNama:'', last:''};
+function mineList(){
+  try{ const a = JSON.parse(localStorage.getItem(MINE_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(x => x && typeof x.id === 'string' && typeof x.tok === 'string').slice(0, 30) : []; }catch(e){ return []; }
+}
+function mineStore(a){ try{ localStorage.setItem(MINE_KEY, JSON.stringify(a.slice(0, 30))); }catch(e){} }
+function rememberOrder(o){
+  if(!o || !o.id || !o.tok) return;
+  const a = mineList().filter(x => x.id !== o.id); a.unshift({id:o.id, tok:o.tok, t:Date.now()});
+  mineStore(a); renderMineBadge();
+}
+function renderMineBadge(){
+  const n = mineList().length, b = $('#mineBadge');
+  if(b){ b.textContent = n; b.classList.toggle('hidden', n === 0); }
+}
+const isLunas = o => o.status === 'Lunas' || o.status === 'Selesai';
+function fmtWaktu(iso){
+  const d = new Date(iso); if(isNaN(d)) return '';
+  try{ return d.toLocaleString('id-ID', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Jakarta'}).replace(',', ''); }catch(e){ return ''; }
+}
+function mineOrder(){ return mine.ro ? mine.view : (mine.data || []).find(o => o.id === mine.sel); }
+function menuHas(o){
+  return (o.detail.boxes || []).every(b => boxById(b.boxId) && Object.keys(b.fl || {}).every(k => rasaById(k)))
+    && Object.keys(o.detail.risol || {}).every(k => risolById(k));
+}
+function noEditReason(o){
+  if(mine.ro) return 'Ini tampilan lihat saja. Untuk mengubah pesanan, chat Aji.';
+  if(o.status === 'Batal') return 'Pesanan ini sudah dibatalkan.';
+  if(!o.current) return 'Ini pesanan PO lalu, tidak bisa diubah.';
+  if(o.serah) return 'Pesanan sudah diserahkan, tidak bisa diubah.';
+  if(!o.canEdit || !isOpen()) return 'PO sudah ditutup, pesanan tidak bisa diubah lagi. Kalau ada yang salah, chat Aji.';
+  if(!menuHas(o)) return 'Ada menu di pesanan ini yang sudah tidak tersedia. Chat Aji untuk mengubahnya.';
+  return '';
+}
+function payText(o){
+  if(isLunas(o)) return 'Lunas' + (/^QRIS/.test(o.bayar) ? ' (QRIS)' : '');
+  if(o.bayar === 'Bayar nanti') return 'Bayar nanti (saat barang diterima)';
+  if(/menunggu bayar/.test(o.bayar)) return 'QRIS, menunggu pembayaran';
+  if(/menunggu dicek/.test(o.bayar)) return 'QRIS, menunggu dicek Aji';
+  return o.bayar || '-';
+}
+function mineChips(o){
+  if(o.status === 'Batal') return '<span class="tg gy">Dibatalkan</span>';
+  const pay = isLunas(o) ? '<span class="tg ok">Lunas</span>'
+    : (/menunggu dicek/.test(o.bayar) ? '<span class="tg no">Menunggu dicek</span>' : '<span class="tg no">Belum lunas</span>');
+  return pay + (o.serah ? '<span class="tg ok">Sudah diterima</span>' : '<span class="tg gy">Belum diserahkan</span>')
+    + (o.edited ? '<span class="tg pk">Diedit</span>' : '');
+}
+function mineTl(o){
+  const a = isLunas(o), b = o.serah;
+  return `<div class="mtl"><i>✓</i><u class="${a?'':'g'}"></u><i class="${a?'':'g'}">${a?'✓':'2'}</i><u class="${b?'':'g'}"></u><i class="${b?'':'g'}">${b?'✓':'3'}</i></div>
+    <div class="mtll"><span>Diterima</span><span>Lunas</span><span>Diserahkan</span></div>`;
+}
+function linesNumbered(lines){
+  let n = 0, h = '';
+  lines.forEach(l => { h += l.startsWith('   ') ? `<div class="msub">${esc(l.trim())}</div>` : `<div class="mli">${++n}. ${esc(fixLine(l))}</div>`; });
+  return h;
+}
+function waLink(text){ return 'https://wa.me/' + waNumber() + '?text=' + encodeURIComponent(text); }
+function changeText(o){
+  const L = [`${GREETING}, aku sudah ubah pesananku ✏️`, '', '*No. pesanan:* ' + o.id, '*Nama:* ' + o.nama, '', '*Pesanan terbaru:*'];
+  let n = 0; o.lines.forEach(l => L.push(l.startsWith('   ') ? l : `${++n}. ${fixLine(l)}`));
+  L.push('', '*Total: ' + rp(o.total) + '*'); if(o.catatan) L.push('*Catatan:* ' + o.catatan);
+  L.push('', 'Makasih! 🙏'); return L.join('\n');
+}
+
+function vMineList(){
+  let h = '<p class="mmu" style="margin:0 2px 10px">Pesanan yang dibuat dari HP ini. Tidak perlu login.</p>';
+  if(!USE_API) h += '<div class="empty">Belum tersambung ke sistem pesanan.</div>';
+  else if(mine.loading && !mine.data) h += '<div class="empty">Memuat…</div>';
+  else if(mine.loadErr && !mine.data) h += '<div class="note warn">Tidak bisa terhubung<small>Cek sinyal, lalu coba lagi.</small></div><button class="btn ghost big" data-act="mine-reload">Coba lagi</button>';
+  else if(!mine.data || !mine.data.length) h += '<div class="empty">Belum ada pesanan dari HP ini 🍩</div>';
+  else {
+    if(mine.loadErr) h += '<div class="mwarn">Gagal memperbarui. Ini data terakhir yang berhasil dimuat.</div>';
+    h += mine.data.map(o => `<div class="mc tap" data-act="mine-open" data-id="${esc(o.id)}">
+      <div class="mr"><b>${esc(o.id)}</b><span class="mp">${rp(o.total)}</span></div>
+      <div class="mmu">${esc(fmtWaktu(o.waktu))}${o.current ? '' : ' · PO lalu'}</div>${mineChips(o)}</div>`).join('');
+  }
+  h += `<div class="mc soft"><b style="font-size:13.5px">Pesanan tidak muncul?</b>
+    <div class="mmu" style="margin:2px 0 8px">Misalnya ganti HP. Masukkan nomor pesanan dan nama. Hasilnya cuma bisa dilihat.</div>
+    <div class="mrow"><input id="fiId" placeholder="PO-017" autocapitalize="characters" value="${esc(mine.fiId)}"><input id="fiNama" placeholder="Nama" maxlength="40" value="${esc(mine.fiNama)}"></div>
+    ${mine.findErr ? `<div class="errmsg">${esc(mine.findErr)}</div>` : ''}
+    <button class="btn ghost big" style="margin-top:8px" data-act="mine-find" ${mine.finding ? 'disabled' : ''}>${mine.finding ? 'Mencari…' : 'Cari pesanan'}</button></div>`;
+  return h;
+}
+function vMineDetail(o){
+  let h = `<div class="mc"><div class="mr"><b>${esc(o.nama)}</b><span class="mmu">${esc(fmtWaktu(o.waktu))}</span></div>${mineChips(o)}${o.status === 'Batal' ? '' : mineTl(o)}</div>`;
+  h += `<div class="mc">${linesNumbered(o.lines)}<div class="mtot"><span>Total</span><span>${rp(o.total)}</span></div>
+    <div class="mmu" style="margin-top:6px">Pembayaran: ${esc(payText(o))}</div>${o.catatan ? `<div class="mmu">Catatan: ${esc(o.catatan)}</div>` : ''}</div>`;
+  if(o.edited && !mine.ro) h += `<a class="btn wa big" style="margin-bottom:8px" target="_blank" rel="noopener" href="${esc(waLink(changeText(o)))}">Kirim info perubahan ke WhatsApp Aji</a>`;
+  const why = noEditReason(o);
+  if(!why){
+    h += `<button class="btn ghost big" style="margin-bottom:6px" data-act="mine-edit">Ubah pesanan</button>
+      <p class="mmu" style="margin:0 2px 12px">Bisa diubah sampai PO tutup${M.config.tutupTeks ? ' (' + esc(M.config.tutupTeks) + ')' : ''}.</p>`;
+  } else {
+    h += `<div class="mwarn">${esc(why)}</div>
+      <a class="btn wa big" style="margin-bottom:8px" target="_blank" rel="noopener" href="${esc(waLink(`${GREETING}, aku mau tanya soal pesananku ${o.id} (${o.nama})`))}">Chat Aji di WhatsApp</a>`;
+  }
+  if(isOpen() && (o.detail.boxes.length || Object.keys(o.detail.risol || {}).length)) h += '<button class="btn pink big" data-act="mine-again">Pesan lagi seperti ini</button>';
+  return h;
+}
+
+/* edit */
+const editOwnRasa = (o, id) => (o.detail.boxes || []).reduce((a, b) => a + ((b.fl && b.fl[id]) || 0), 0);
+function editLimit(o, type, id){
+  const it = type === 'rasa' ? rasaById(id) : risolById(id);
+  if(!it || it.sisa == null) return Infinity;
+  return it.sisa + (type === 'rasa' ? editOwnRasa(o, id) : Number((o.detail.risol || {})[id] || 0));
+}
+const draftRasa = id => mine.draft.boxes.reduce((a, b) => a + (b.fl[id] || 0), 0);
+function draftTotal(d){
+  let t = 0;
+  d.boxes.forEach(b => { const bx = boxById(b.boxId); if(bx) t += bx.price; });
+  M.risol.forEach(r => t += (d.risol[r.id] || 0) * r.price);
+  return t;
+}
+function stockHint(av, q){ return av <= 0 ? (q ? '' : 'Habis') : (av <= 10 ? 'sisa ' + av : ''); }
+function vMineEdit(o){
+  const d = mine.draft;
+  const stp = (act, attrs, n, plusOff) => `<div class="step"><button data-act="${act}" ${attrs} data-d="-1" aria-label="Kurangi" ${n ? '' : 'disabled'}>−</button><output>${n}</output><button data-act="${act}" ${attrs} data-d="1" aria-label="Tambah" ${plusOff ? 'disabled' : ''}>+</button></div>`;
+  let h = `<label for="enNama" style="margin-top:0">Nama *</label><input id="enNama" maxlength="40" value="${esc(d.nama)}">
+    <label for="enCat">Catatan</label><textarea id="enCat" rows="2" maxlength="200" placeholder="Opsional">${esc(d.catatan)}</textarea>
+    <div class="mlbl">Bomboloni</div>`;
+  d.boxes.forEach((b, i) => {
+    const bx = boxById(b.boxId), used = sum(b.fl), full = used >= bx.pcs;
+    h += `<div class="mc"><div class="mrow" style="align-items:center;gap:8px">
+      <select class="mse" data-act="e-box" data-i="${i}" aria-label="Jenis box">${M.box.map(x => `<option value="${esc(x.id)}" ${x.id === b.boxId ? 'selected' : ''}>${esc(x.name)} (${x.pcs} pcs) · ${rp(x.price)}</option>`).join('')}</select>
+      <span class="mcnt ${used === bx.pcs ? '' : 'bad'}" style="flex:none">${used}/${bx.pcs}</span>
+      <button class="lnk del" style="flex:none" data-act="e-rm" data-i="${i}">Hapus</button></div>
+      <div style="margin-top:6px">${M.rasa.map(f => {
+        const q = b.fl[f.id] || 0, lim = editLimit(o, 'rasa', f.id), av = lim - draftRasa(f.id), hint = stockHint(av, q);
+        return `<div class="mfr"><i class="dot" style="background:${esc(f.color)}"></i><span class="nm">${esc(f.name)}${hint ? `<span class="stk ${av <= 3 ? 'low' : ''}">${hint}</span>` : ''}</span>${stp('e-fl', `data-i="${i}" data-id="${esc(f.id)}"`, q, full || av <= 0)}</div>`;
+      }).join('')}</div></div>`;
+  });
+  h += `<button class="madd" data-act="e-add" ${d.boxes.length >= 30 ? 'disabled' : ''}>+ Tambah box</button><div class="mlbl">Risol</div><div class="mc" style="padding:4px 12px">`;
+  h += M.risol.map(r => {
+    const q = d.risol[r.id] || 0, av = editLimit(o, 'risol', r.id) - q, hint = stockHint(av, q);
+    return `<div class="mfr"><span class="nm">${esc(r.name)}${r.baru ? ' <i class="nw">Baru</i>' : ''}${hint ? `<span class="stk ${av <= 3 ? 'low' : ''}">${hint}</span>` : ''}</span>${stp('e-rs', `data-id="${esc(r.id)}"`, q, q >= 99 || av <= 0)}</div>`;
+  }).join('') + '</div>';
+  const nt = draftTotal(d), diff = nt - o.total, ad = rp(Math.abs(diff)), sel = diff > 0 ? 'dibayar' : 'dikembalikan';
+  h += `<div class="mtot" style="border:0"><span class="mmu">Total lama ${rp(o.total)}</span><span>Baru ${rp(nt)}</span></div>`;
+  if(diff !== 0){
+    if(isLunas(o)) h += `<div class="mwarn">Pesanan ini sudah lunas. Selisih ${ad} ${sel} pas barang diterima.</div>`;
+    else if(/menunggu dicek/.test(o.bayar)) h += `<div class="mwarn">Kamu sudah bayar QRIS ${rp(o.total)}. Selisih ${ad} ${sel} pas barang diterima.</div>`;
+    else if(/menunggu bayar/.test(o.bayar)) h += '<div class="mwarn">QRIS yang tadi dibuat untuk nominal lama, jadi tidak berlaku lagi. Pembayaran pindah ke bayar nanti (saat barang diterima).</div>';
+  }
+  if(mine.err) h += `<div class="mbad">${esc(mine.err)}</div>`;
+  return h;
+}
+
+function renderMine(){
+  const body = $('#mineBody');
+  let o = null, h = '', title = 'Pesananku', back = '';
+  if(mine.screen !== 'list'){ o = mineOrder(); if(!o){ mine.screen = 'list'; mine.ro = false; } }
+  if(mine.screen === 'list') h = vMineList();
+  else if(mine.screen === 'detail'){ title = o.id; back = 'list'; h = vMineDetail(o); }
+  else { title = 'Ubah ' + o.id; back = 'detail'; h = vMineEdit(o); }
+  const key = mine.screen + ':' + (mine.sel || '');
+  const sc = key === mine.last ? body.scrollTop : 0;
+  body.innerHTML = h; body.scrollTop = sc; mine.last = key;
+  $('#mineTitle').textContent = title;
+  $('#mineBack').classList.toggle('hidden', !back);
+  $('#mineFoot').classList.toggle('hidden', mine.screen !== 'edit');
+  const sb = $('#mineSaveBtn'); sb.disabled = mine.busy; sb.textContent = mine.busy ? 'Menyimpan…' : 'Simpan perubahan';
+}
+async function fetchMine(){
+  const l = mineList();
+  if(!USE_API) return;
+  if(!l.length){ mine.data = []; mine.loadErr = false; renderMine(); return; }
+  mine.loading = true; mine.loadErr = false; renderMine();
+  try{
+    const r = await post({action:'myOrders', orders:l.map(x => ({id:x.id, tok:x.tok}))}, 12000);
+    if(r && r.ok){
+      mine.data = r.orders; mine.buka = r.buka;
+      if(r.gone && r.gone.length){ mineStore(mineList().filter(x => r.gone.indexOf(x.id) < 0)); renderMineBadge(); }
+    } else mine.loadErr = true;
+  }catch(e){ mine.loadErr = true; }
+  mine.loading = false;
+  if(mine.screen === 'edit'){ const o = mineOrder(); if(o && noEditReason(o)){ mine.screen = 'detail'; mine.draft = null; } }
+  renderMine();
+}
+function openMine(){
+  if(!USE_API){ toast('Belum tersambung ke sistem pesanan'); return; }
+  mine.screen = 'list'; mine.ro = false; mine.view = null; mine.sel = null; mine.draft = null; mine.err = ''; mine.findErr = '';
+  $('#ovMine').classList.remove('hidden'); renderMine(); fetchMine();
+}
+function closeMine(){ $('#ovMine').classList.add('hidden'); mine.draft = null; mine.busy = false; }
+function mineBack(){
+  if(mine.screen === 'edit'){ mine.screen = 'detail'; mine.draft = null; mine.err = ''; }
+  else if(mine.screen === 'detail'){ mine.screen = 'list'; mine.ro = false; mine.view = null; }
+  else { closeMine(); return; }
+  renderMine();
+}
+function mineEdit(){
+  const o = mineOrder(); if(!o || noEditReason(o)) return;
+  mine.draft = {nama:o.nama, catatan:o.catatan || '', boxes:o.detail.boxes.map(b => ({boxId:b.boxId, fl:{...b.fl}})), risol:{...o.detail.risol}};
+  mine.err = ''; mine.screen = 'edit'; renderMine();
+  loadMenu().then(() => { if(mine.screen === 'edit') renderMine(); });
+}
+async function mineSave(){
+  if(mine.busy) return;
+  const o = mineOrder(), d = mine.draft; if(!o || !d) return;
+  const nama = d.nama.trim();
+  if(!nama){ mine.err = 'Isi nama dulu ya'; renderMine(); return; }
+  for(const b of d.boxes){
+    const bx = boxById(b.boxId);
+    if(!bx || sum(b.fl) !== bx.pcs){ mine.err = `Isi ${bx ? bx.name : 'box'} harus pas ${bx ? bx.pcs : '?'} pcs (sekarang ${sum(b.fl)})`; renderMine(); return; }
+  }
+  const risol = Object.fromEntries(Object.entries(d.risol).filter(([, q]) => q > 0));
+  if(!d.boxes.length && !Object.keys(risol).length){ mine.err = 'Pesanan tidak boleh kosong. Kalau mau dibatalkan, chat Aji.'; renderMine(); return; }
+  const rec = mineList().find(x => x.id === o.id);
+  if(!rec){ mine.err = 'Pesanan ini tidak tersimpan di HP ini'; renderMine(); return; }
+  mine.busy = true; mine.err = ''; renderMine();
+  try{
+    const r = await post({action:'editMyOrder', id:o.id, tok:rec.tok, nama, catatan:(d.catatan || '').trim(),
+      boxes:d.boxes.map(b => ({boxId:b.boxId, fl:b.fl})), risol}, 15000);
+    if(r && r.ok){
+      mine.data = (mine.data || []).map(x => x.id === r.order.id ? r.order : x);
+      mine.draft = null; mine.screen = 'detail'; toast('Pesanan diperbarui ✓'); loadMenu();
+    } else {
+      mine.err = (r && r.error) || 'Gagal menyimpan, coba lagi';
+      if(/ditutup|PO lalu|dibatalkan|diserahkan/.test(mine.err)) fetchMine();
+      else if(/tinggal|habis|tersedia/.test(mine.err)) loadMenu().then(() => { if(mine.screen === 'edit') renderMine(); });
+    }
+  }catch(e){ mine.err = 'Tidak bisa terhubung. Coba lagi.'; }
+  mine.busy = false; renderMine();
+}
+async function mineFind(){
+  if(mine.finding) return;
+  const id = mine.fiId.trim(), nama = mine.fiNama.trim();
+  if(!id || !nama){ mine.findErr = 'Isi nomor pesanan dan nama dulu'; renderMine(); return; }
+  mine.finding = true; mine.findErr = ''; renderMine();
+  try{
+    const r = await post({action:'findOrder', id, nama}, 12000);
+    if(r && r.ok){ mine.view = r.order; mine.ro = true; mine.sel = r.order.id; mine.screen = 'detail'; }
+    else mine.findErr = (r && r.error) || 'Pesanan tidak ditemukan';
+  }catch(e){ mine.findErr = 'Tidak bisa terhubung. Coba lagi.'; }
+  mine.finding = false; renderMine();
+}
+function mineAgain(){
+  const o = mineOrder(); if(!o) return;
+  if(!isOpen()){ toast('PO sudah ditutup'); return; }
+  const d = sanitize({boxes:o.detail.boxes.map(b => ({boxId:b.boxId, fl:b.fl})), risol:o.detail.risol});
+  let n = 0;
+  d.boxes.forEach(b => { state.boxes.push({uid:state.uid++, boxId:b.boxId, fl:{...b.fl}}); n++; });
+  Object.keys(d.risol).forEach(k => { state.risol[k] = Math.min(99, (state.risol[k] || 0) + d.risol[k]); n++; });
+  if(!n){ toast('Menu di pesanan ini sudah tidak tersedia'); return; }
+  if(!$('#fNama').value.trim()) $('#fNama').value = o.nama;
+  closeMine(); refresh(); openCart(); toast('Dimasukkan ke keranjang 🍩');
+}
+
 /* ---- events ---- */
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if(!el) return;
   const a = el.dataset.act, id = el.dataset.id, uid = Number(el.dataset.uid);
   if(a === 'box-close-bg'){ if(e.target === el) closeBox(); return; }
   if(a === 'cart-close-bg'){ if(e.target === el) closeCart(); return; }
+  if(a === 'mine-bg'){ if(e.target === el) closeMine(); return; }
   switch(a){
     case 'box-open': openBox(el.dataset.box); break;
     case 'box-close': closeBox(); break;
@@ -847,19 +1147,53 @@ document.addEventListener('click', e => {
     case 'pay-done': payDone('sudah'); break;
     case 'pay-later': payDone('nanti'); break;
     case 'pay-save': paySave(); break;
+    case 'mine-open-list': openMine(); break;
+    case 'mine-close': closeMine(); break;
+    case 'mine-back': mineBack(); break;
+    case 'mine-reload': fetchMine(); break;
+    case 'mine-open': mine.sel = id; mine.ro = false; mine.screen = 'detail'; renderMine(); break;
+    case 'mine-find': mineFind(); break;
+    case 'mine-edit': mineEdit(); break;
+    case 'mine-again': mineAgain(); break;
+    case 'e-fl': { if(!mine.draft) break; const b = mine.draft.boxes[Number(el.dataset.i)], o = mineOrder(), d = Number(el.dataset.d); if(!b || !o) break;
+      const bx = boxById(b.boxId), cur = b.fl[id] || 0;
+      if(d > 0 && (sum(b.fl) >= bx.pcs || draftRasa(id) >= editLimit(o, 'rasa', id))) break;
+      const n = cur + d; if(n < 0) break; if(n) b.fl[id] = n; else delete b.fl[id]; renderMine(); break; }
+    case 'e-rs': { if(!mine.draft) break; const o = mineOrder(), d = Number(el.dataset.d), cur = mine.draft.risol[id] || 0; if(!o) break;
+      if(d > 0 && (cur >= 99 || cur >= editLimit(o, 'risol', id))) break;
+      const n = cur + d; if(n < 0) break; if(n) mine.draft.risol[id] = n; else delete mine.draft.risol[id]; renderMine(); break; }
+    case 'e-rm': if(mine.draft){ mine.draft.boxes.splice(Number(el.dataset.i), 1); renderMine(); } break;
+    case 'e-add': if(mine.draft && mine.draft.boxes.length < 30 && M.box.length){ mine.draft.boxes.push({boxId:M.box[0].id, fl:{}}); renderMine(); } break;
+    case 'e-save': mineSave(); break;
   }
 });
 ['#fNama','#fCatatan'].forEach(s => $(s).addEventListener('input', () => {
   if(s === '#fNama'){ $('#fNama').classList.remove('err'); $('#errNama').classList.add('hidden'); }
   save();
 }));
+document.addEventListener('input', e => {
+  const t = e.target; if(!t || !t.id) return;
+  if(t.id === 'fiId') mine.fiId = t.value; else if(t.id === 'fiNama') mine.fiNama = t.value;
+  else if(mine.draft && t.id === 'enNama') mine.draft.nama = t.value;
+  else if(mine.draft && t.id === 'enCat') mine.draft.catatan = t.value;
+});
+document.addEventListener('change', e => {
+  const s = e.target && e.target.closest && e.target.closest('select[data-act="e-box"]'); if(!s || !mine.draft) return;
+  const b = mine.draft.boxes[Number(s.dataset.i)]; if(!b) return;
+  b.boxId = s.value; const bx = boxById(b.boxId); if(bx && sum(b.fl) > bx.pcs) b.fl = {};
+  renderMine();
+});
 document.addEventListener('keydown', e => {
-  if(e.key === 'Escape'){ if(!$('#ovBox').classList.contains('hidden')) closeBox(); else closeCart(); }
+  if(e.key === 'Escape'){
+    if(!$('#ovMine').classList.contains('hidden')) mineBack();
+    else if(!$('#ovBox').classList.contains('hidden')) closeBox(); else closeCart();
+  }
 });
 document.addEventListener('visibilitychange', () => { if(!document.hidden) loadMenu(); });
 
 /* ---- init ---- */
 sendLabel();
+renderMineBadge();
 try{ const pp = JSON.parse(localStorage.getItem('po_pay') || 'null');
   if(pp && pp.o && pp.o.qris && pp.o.id && Date.now() - pp.t < 3 * 3600 * 1000) showPay(pp.o); else localStorage.removeItem('po_pay'); }catch(e){}
 try{
