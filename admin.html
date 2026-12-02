@@ -71,6 +71,26 @@ label{display:block;font-size:13px;font-weight:800;margin:12px 2px 4px}
 .lunasbtn{flex:1;min-width:0;background:var(--pink2);color:#fff;border-radius:12px;padding:11px 12px;font-weight:800;font-size:15px}
 .lunasbtn.undo{background:#fff;color:var(--brown);border:1.5px solid var(--line)}
 .oc .f2{display:flex;gap:8px;align-items:center;margin-top:10px}
+.editbtn{border:1.5px solid var(--line);background:#fff;color:var(--brown);border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px}
+.copybtn{width:100%;margin-top:8px;border:1.5px solid var(--line);background:#fff;color:var(--brown);border-radius:12px;padding:10px;font-weight:800;font-size:14px}
+.pill.ed{background:var(--pinkbg);color:#8a2f4a}
+.edl .sheet{padding-bottom:20px}
+.edl h3{margin:14px 2px 6px;font-size:13px;font-weight:800;color:var(--brown2)}
+.ebx{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.ebh{display:flex;gap:8px;align-items:center}
+.ebh select{flex:1;min-width:0;padding:8px 10px;font-size:14px;font-weight:800}
+.ebh .cnt{font-size:13px;font-weight:800;color:var(--ok);white-space:nowrap}
+.ebh .cnt.bad{color:var(--bad)}
+.ebh .rm{color:var(--bad);font-weight:800;font-size:13px;padding:6px 4px}
+.er{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px;font-weight:700}
+.er:first-of-type{border-top:0}
+.stp{display:flex;align-items:center;gap:10px}
+.stp button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:18px;line-height:1;color:var(--brown)}
+.stp span{min-width:18px;text-align:center;font-weight:800}
+.eadd{display:block;width:100%;border:1.5px dashed var(--pink2);border-radius:12px;padding:10px;font-weight:800;font-size:13px;color:#a8405f;background:none;margin-bottom:4px}
+.etot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-weight:800}
+.etot small{font-weight:700;color:var(--brown2);font-size:13px}
+.ewarn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin-top:10px;line-height:1.4}
 .oc .f2 .delbtn{margin-left:0;border-radius:12px;padding:11px 16px;font-size:14px}
 .oc select{width:auto;flex:1;padding:8px 10px;font-weight:800}
 .empty{text-align:center;color:var(--brown2);padding:30px 0}
@@ -252,6 +272,18 @@ a.lnk{color:var(--blue);font-weight:800}
     </div>
   </div>
 </div>
+<div class="mdl edl hidden" id="edl" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+  <div class="sheet">
+    <h2 id="edTitle">Edit pesanan</h2>
+    <div id="edBody"></div>
+    <div class="err hidden" id="edErr"></div>
+    <div style="height:12px"></div>
+    <div class="row2">
+      <button class="btn ghost" id="edCancel" type="button">Batal</button>
+      <button class="btn pink" id="edSave" type="button" style="flex:2">Simpan perubahan</button>
+    </div>
+  </div>
+</div>
 <div class="toast hidden" id="toast"></div>
 
 <script>
@@ -363,9 +395,11 @@ function renderOrders(){
       <div class="w">${esc(fmtTime(o.waktu))}</div>
       <div class="ln">${ln}</div>
       ${o.catatan ? `<div class="cat">Catatan: ${esc(o.catatan)}</div>` : ''}
-      <div class="f">${chips}</div>
+      <div class="f">${chips}${o.edited ? '<span class="pill ed">Diedit</span>' : ''}</div>
       <div class="f2">${btn}
+        <button class="editbtn" data-edit="${esc(o.id)}">Edit</button>
         <button class="delbtn" data-del="${esc(o.id)}" aria-label="Hapus ${esc(o.id)}">Hapus</button></div>
+      ${o.edited ? `<button class="copybtn" data-copyrev="${esc(o.id)}">Salin pesan revisi</button>` : ''}
     </div>`;
   }).join('');
 }
@@ -387,6 +421,108 @@ async function setStatus(id, st, sel){
     else { if(r.bayar) o.bayar = r.bayar; renderOrders(); toast(id + ' → ' + st); }
   }catch(e){ o.status = old; renderOrders(); toast('Tidak bisa terhubung'); }
 }
+
+/* ---- edit pesanan ---- */
+let ed = null;
+function edMenu(){ return menuData || {rasa:[], box:[], risol:[]}; }
+function edTotal(){
+  const M = edMenu(); let t = 0;
+  ed.boxes.forEach(b => { const x = M.box.find(i => i.id === b.boxId); if(x) t += x.price; });
+  Object.entries(ed.risol).forEach(([id, q]) => { const x = M.risol.find(i => i.id === id); if(x) t += q * x.price; });
+  return t;
+}
+async function openEditOrder(id){
+  const o = orders.find(x => x.id === id); if(!o) return;
+  if(!menuData){ await loadMenu(); if(!menuData){ toast('Menu belum bisa dimuat'); return; } }
+  const d = o.detail || {boxes:[], risol:[]};
+  ed = {id, nama:o.nama, catatan:o.catatan || '', oldTotal:o.total, lunas:isLunas(o), bayar:o.bayar || '',
+    boxes:(d.boxes || []).map(b => ({boxId:b.boxId, fl:Object.assign({}, b.fl)})),
+    risol:Object.assign({}, d.risol || {})};
+  $('#edTitle').textContent = 'Edit ' + id;
+  $('#edErr').classList.add('hidden');
+  renderEd();
+  $('#edl').classList.remove('hidden');
+}
+function closeEditOrder(){ $('#edl').classList.add('hidden'); ed = null; }
+function renderEd(){
+  const M = edMenu();
+  const stp = (act, attrs, n) => `<div class="stp"><button type="button" data-ed="${act}" data-d="-1" ${attrs} aria-label="Kurangi">−</button><span>${n}</span><button type="button" data-ed="${act}" data-d="1" ${attrs} aria-label="Tambah">+</button></div>`;
+  let h = `<label for="edNama">Nama</label><input id="edNama" maxlength="40" autocomplete="off" value="${esc(ed.nama)}">`;
+  h += '<h3>Bomboloni</h3>';
+  ed.boxes.forEach((b, bi) => {
+    const bx = M.box.find(i => i.id === b.boxId) || {name:b.boxId, pcs:0, price:0};
+    const sum = Object.values(b.fl).reduce((s, q) => s + q, 0);
+    const opts = M.box.filter(i => i.aktif !== false || i.id === b.boxId).map(i => `<option value="${esc(i.id)}" ${i.id === b.boxId ? 'selected' : ''}>${esc(i.name)} (${i.pcs} pcs) · ${rp(i.price)}</option>`).join('');
+    const rows = M.rasa.filter(r => r.aktif !== false || b.fl[r.id]).map(r => `<div class="er"><span>${esc(r.name)}</span>${stp('fl', `data-bi="${bi}" data-id="${esc(r.id)}"`, b.fl[r.id] || 0)}</div>`).join('');
+    h += `<div class="ebx"><div class="ebh"><select data-ed="box" data-bi="${bi}" aria-label="Jenis box">${opts}</select><span class="cnt ${sum === bx.pcs ? '' : 'bad'}">${sum}/${bx.pcs}</span><button type="button" class="rm" data-ed="rmbox" data-bi="${bi}">Hapus</button></div>${rows}</div>`;
+  });
+  h += '<button type="button" class="eadd" data-ed="addbox">+ Tambah box</button>';
+  h += '<h3>Risol</h3><div class="ebx" style="padding-top:4px;padding-bottom:4px">';
+  h += M.risol.filter(r => r.aktif !== false || ed.risol[r.id]).map(r => `<div class="er"><span>${esc(r.name)}</span>${stp('rs', `data-id="${esc(r.id)}"`, ed.risol[r.id] || 0)}</div>`).join('');
+  h += '</div>';
+  h += `<label for="edCat">Catatan</label><input id="edCat" maxlength="200" autocomplete="off" placeholder="Tanpa catatan" value="${esc(ed.catatan)}">`;
+  const nt = edTotal(), diff = nt - ed.oldTotal;
+  h += `<div class="etot"><small>Total lama ${rp(ed.oldTotal)}</small><span>Baru ${rp(nt)}</span></div>`;
+  if(diff !== 0){
+    const abs = rp(Math.abs(diff));
+    if(ed.lunas) h += `<div class="ewarn">Pesanan ini sudah lunas ${rp(ed.oldTotal)}. ${diff > 0 ? 'Selisih ' + abs + ' perlu ditagih ke ' + esc(ed.nama) + '.' : 'Selisih ' + abs + ' perlu dikembalikan ke ' + esc(ed.nama) + '.'}</div>`;
+    else if(/^QRIS/.test(ed.bayar)) h += `<div class="ewarn">Total berubah ${diff > 0 ? '+' : '−'}${abs}. Kalau ${esc(ed.nama)} sudah scan QRIS dengan nominal lama, sesuaikan selisihnya secara manual.</div>`;
+  }
+  $('#edBody').innerHTML = h;
+}
+function edSync(){ const n = $('#edNama'), c = $('#edCat'); if(n) ed.nama = n.value; if(c) ed.catatan = c.value; }
+function edClick(e){
+  const b = e.target.closest('[data-ed]'); if(!b || !ed) return;
+  edSync();
+  const act = b.dataset.ed, d = Number(b.dataset.d || 0);
+  if(act === 'fl'){ const bx = ed.boxes[Number(b.dataset.bi)], id = b.dataset.id; const n = Math.max(0, (bx.fl[id] || 0) + d); if(n) bx.fl[id] = n; else delete bx.fl[id]; }
+  else if(act === 'rs'){ const id = b.dataset.id, n = Math.max(0, Math.min(99, (ed.risol[id] || 0) + d)); if(n) ed.risol[id] = n; else delete ed.risol[id]; }
+  else if(act === 'rmbox') ed.boxes.splice(Number(b.dataset.bi), 1);
+  else if(act === 'addbox'){ const M = edMenu(), f = M.box.find(i => i.aktif !== false) || M.box[0]; if(f) ed.boxes.push({boxId:f.id, fl:{}}); }
+  else return;
+  renderEd();
+}
+function edChange(e){
+  const s = e.target.closest('select[data-ed="box"]'); if(!s || !ed) return;
+  edSync(); ed.boxes[Number(s.dataset.bi)].boxId = s.value; renderEd();
+}
+function edErr(m){ const x = $('#edErr'); x.textContent = m; x.classList.toggle('hidden', !m); }
+async function saveEditOrder(){
+  if(!ed) return; edSync();
+  const M = edMenu();
+  if(!ed.nama.trim()){ edErr('Nama tidak boleh kosong'); return; }
+  for(const b of ed.boxes){
+    const bx = M.box.find(i => i.id === b.boxId), sum = Object.values(b.fl).reduce((s, q) => s + q, 0);
+    if(bx && sum !== bx.pcs){ edErr('Isi ' + bx.name + ' harus pas ' + bx.pcs + ' pcs (sekarang ' + sum + ')'); return; }
+  }
+  if(!ed.boxes.length && !Object.keys(ed.risol).length){ edErr('Pesanan tidak boleh kosong. Kalau mau dibatalkan, pakai Hapus.'); return; }
+  edErr('');
+  const btn = $('#edSave'); btn.disabled = true; btn.textContent = 'Menyimpan…';
+  try{
+    const r = await api('adminEditOrder', {id:ed.id, nama:ed.nama, catatan:ed.catatan,
+      boxes:ed.boxes.map(b => ({boxId:b.boxId, fl:b.fl})), risol:ed.risol});
+    if(!r.ok){ edErr(r.error || 'Gagal menyimpan'); return; }
+    const o = orders.find(x => x.id === r.id);
+    if(o){ o.nama = r.nama; o.catatan = r.catatan; o.lines = r.lines; o.total = r.total; o.detail = r.detail; o.edited = true; }
+    const diff = r.total - r.oldTotal, lunas = o && isLunas(o);
+    closeEditOrder(); renderOrders();
+    toast(r.id + ' diperbarui' + (diff && lunas ? ' · selisih ' + (diff > 0 ? '+' : '−') + rp(Math.abs(diff)) : ''));
+  }catch(e){ edErr('Tidak bisa terhubung'); }
+  finally{ btn.disabled = false; btn.textContent = 'Simpan perubahan'; }
+}
+function revisiText(o){
+  let n = 0; const L = ['Halo ' + o.nama + ', pesananmu ' + o.id + ' sudah diperbarui ya:', ''];
+  o.lines.forEach(l => L.push(l.startsWith('   ') ? l : `${++n}. ${l}`));
+  L.push('', 'Total: ' + rp(o.total));
+  if(o.catatan) L.push('Catatan: ' + o.catatan);
+  L.push('', 'Makasih! 🙏');
+  return L.join('\n');
+}
+$('#edBody').addEventListener('click', edClick);
+$('#edBody').addEventListener('change', edChange);
+$('#edCancel').addEventListener('click', closeEditOrder);
+$('#edSave').addEventListener('click', saveEditOrder);
+$('#edl').addEventListener('click', e => { if(e.target.id === 'edl') closeEditOrder(); });
 
 /* ---- rekap ---- */
 let rekapText = '';
@@ -622,6 +758,8 @@ $('#chips').addEventListener('click', e => { const b = e.target.closest('button[
 $('#orders').addEventListener('click', e => {
   const b = e.target.closest('button[data-lunas]'); if(b) return setStatus(b.dataset.lunas, 'Lunas', null);
   const u = e.target.closest('button[data-undo]'); if(u) return setStatus(u.dataset.undo, 'Baru', null);
+  const ee = e.target.closest('button[data-edit]'); if(ee) return openEditOrder(ee.dataset.edit);
+  const cr = e.target.closest('button[data-copyrev]'); if(cr){ const o = orders.find(x => x.id === cr.dataset.copyrev); if(o) navigator.clipboard.writeText(revisiText(o)).then(() => toast('Pesan revisi disalin ✓'), () => toast('Gagal menyalin')); return; }
   const d = e.target.closest('button[data-del]'); if(d) delOrder(d.dataset.del);
 });
 $('#rekap').addEventListener('click', async e => {
