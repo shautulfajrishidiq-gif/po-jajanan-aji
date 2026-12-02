@@ -74,6 +74,25 @@ label{display:block;font-size:13px;font-weight:800;margin:12px 2px 4px}
 .editbtn{border:1.5px solid var(--line);background:#fff;color:var(--brown);border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px}
 .copybtn{width:100%;margin-top:8px;border:1.5px solid var(--line);background:#fff;color:var(--brown);border-radius:12px;padding:10px;font-weight:800;font-size:14px}
 .pill.ed{background:var(--pinkbg);color:#8a2f4a}
+.seg{display:flex;background:#f3e6dd;border-radius:12px;padding:3px;margin:0 0 10px}
+.seg button{flex:1;padding:8px 0;border-radius:10px;font-weight:800;font-size:13px;color:var(--brown2)}
+.seg button.on{background:#fff;color:var(--brown);box-shadow:0 1px 2px rgba(90,58,46,.12)}
+.hs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.hs div{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;font-weight:800;color:var(--brown2)}
+.hs b{display:block;font-size:17px;color:var(--brown);font-weight:900}
+.hr{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.hr.done{opacity:.55}
+.hr .cb{width:30px;height:30px;border-radius:9px;border:2px solid #d9c3b8;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;font-weight:900}
+.hr .cb.on{background:var(--pink2);border-color:var(--pink2)}
+.hr .tx{flex:1;min-width:0}
+.hr .tx b{display:block;font-weight:900;word-break:break-word}
+.hr .tx small{color:var(--brown2);font-weight:700;font-size:12.5px}
+.hr .rt{text-align:right;font-size:12.5px;font-weight:800;white-space:nowrap}
+.mgn{margin:8px 0 0;font-size:13.5px}
+.mgn .bar{height:8px;border-radius:99px;background:#f3e6dd;overflow:hidden;margin:3px 0 9px}
+.mgn .bar i{display:block;height:100%;background:var(--pink2);border-radius:99px}
+.mgn .tr{padding:0;border:0}
+.pr textarea{width:100%;min-height:300px;font-size:13.5px;line-height:1.5;border-radius:14px;border:1.5px solid var(--line);padding:10px 12px;background:#fff;color:var(--brown);resize:vertical}
 .edl .sheet{padding-bottom:20px}
 .edl h3{margin:14px 2px 6px;font-size:13px;font-weight:800;color:var(--brown2)}
 .ebx{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
@@ -191,6 +210,7 @@ a.lnk{color:var(--blue);font-weight:800}
     <div class="tabs" id="tabs">
       <button data-tab="orders" class="on">Pesanan</button>
       <button data-tab="rekap">Rekap</button>
+      <button data-tab="promo">Promo</button>
       <button data-tab="all">PO</button>
       <button data-tab="menu">Menu</button>
       <button data-tab="set">Atur</button>
@@ -201,8 +221,30 @@ a.lnk{color:var(--blue);font-weight:800}
         <select id="selPeriode" aria-label="Periode"></select>
         <input id="search" placeholder="Cari nama" aria-label="Cari nama" style="max-width:150px">
       </div>
+      <div class="seg" id="viewSeg"><button data-view="list" class="on">Daftar</button><button data-view="hari">Hari H</button></div>
       <div class="chips" id="chips"></div>
       <div id="orders"></div>
+    </section>
+
+    <section id="tab-promo" class="hidden pr">
+      <div class="card">
+        <h2>Teks promo</h2>
+        <div class="seg" id="pStyle" style="margin-top:6px"><button data-ps="grup" class="on">Grup</button><button data-ps="status">Status</button><button data-ps="teman">Diteruskan teman</button></div>
+        <label class="chk" for="pHarga"><input type="checkbox" id="pHarga" checked> Sembunyikan harga</label>
+        <label class="chk" for="pLink"><input type="checkbox" id="pLink" checked> Link di baris paling atas</label>
+        <label class="chk" for="pBaru"><input type="checkbox" id="pBaru" checked> Tandai varian baru (NEW VARIANT)</label>
+        <label for="pTutup">Jam tutup</label>
+        <input id="pTutup" maxlength="40" placeholder="Jumat 17.00">
+        <label for="pUrl">Link pesan</label>
+        <input id="pUrl" inputmode="url" autocomplete="off">
+        <label for="pText">Teks (boleh diedit sebelum disalin)</label>
+        <textarea id="pText"></textarea>
+        <div class="row2" style="margin-top:10px">
+          <button class="btn ghost" id="pWa" type="button">Kirim lewat WA</button>
+          <button class="btn pink" id="pCopy" type="button">Salin teks</button>
+        </div>
+        <div class="hint">Dibuat otomatis dari menu yang aktif dan tanda "Baru" di tab Menu.</div>
+      </div>
     </section>
 
     <section id="tab-rekap" class="hidden">
@@ -251,6 +293,7 @@ a.lnk{color:var(--blue);font-weight:800}
       <div id="fPrice"><label for="mPrice">Harga</label><input id="mPrice" inputmode="numeric" placeholder="4000" autocomplete="off"></div>
       <div id="fPcs"><label for="mPcs">Isi box (pcs)</label><input id="mPcs" inputmode="numeric" placeholder="6" autocomplete="off"></div>
       <div id="fKuota"><label for="mKuota">Batas stok (pcs)</label><input id="mKuota" inputmode="numeric" placeholder="tanpa batas" autocomplete="off"></div>
+      <div id="fModal"><label for="mModal">Modal per pcs (Rp, opsional)</label><input id="mModal" inputmode="numeric" placeholder="untuk hitung untung" autocomplete="off"></div>
     </div>
     <div id="fColor"><label for="mColor">Warna chip</label><input id="mColor" type="color" value="#cccccc"></div>
     <div id="fBaru"><label class="chk" for="mBaru"><input type="checkbox" id="mBaru"> Tandai "Baru" (muncul badge di halaman pelanggan)</label></div>
@@ -299,6 +342,7 @@ const fmtTime = iso => { try{ return new Date(iso).toLocaleString('id-ID',{timeZ
 
 let pin = '';
 try{ pin = localStorage.getItem('po_pin') || ''; }catch(e){}
+let ordView = 'list';
 let tab = 'orders', periode = '', periodes = [], current = '', orders = [], statusFilter = 'Semua', q = '';
 let settings = null;
 
@@ -368,7 +412,49 @@ async function loadOrders(){
   $('#selPeriode').value = periode;
   renderOrders();
 }
+function pcsOf(o){
+  const d = o.detail || {boxes:[], risol:{}};
+  const b = (d.boxes || []).reduce((s, x) => s + Object.values(x.fl || {}).reduce((t, q) => t + q, 0), 0);
+  const r = Object.values(d.risol || {}).reduce((s, q) => s + q, 0);
+  return [b ? b + ' bomboloni' : '', r ? r + ' risol' : ''].filter(Boolean).join(', ') || '-';
+}
+function renderHari(){
+  $('#chips').classList.add('hidden');
+  const needle = q.trim().toLowerCase();
+  const all = orders.filter(o => o.status !== 'Batal');
+  const belumBayar = all.filter(o => !isLunas(o));
+  const belumSerah = all.filter(o => !o.serah);
+  const list = all.filter(o => !needle || o.nama.toLowerCase().includes(needle) || o.id.toLowerCase().includes(needle))
+    .sort((x, y) => (x.serah ? 1 : 0) - (y.serah ? 1 : 0));
+  let h = `<div class="hs"><div><b>${all.length}</b>pesanan</div><div><b>${belumSerah.length}</b>belum diserahkan</div><div><b>${all.length - belumBayar.length}</b>sudah lunas</div><div><b>${rp(belumBayar.reduce((s, o) => s + o.total, 0))}</b>belum dibayar</div></div>`;
+  h += `<button class="btn ghost big" data-hari="remind" style="margin-bottom:10px">Salin pengingat bayar untuk grup</button>`;
+  if(!list.length){ $('#orders').innerHTML = h + '<div class="empty">Belum ada pesanan</div>'; return; }
+  h += list.map(o => `<div class="hr ${o.serah ? 'done' : ''}">
+    <button class="cb ${o.serah ? 'on' : ''}" data-serah="${esc(o.id)}" aria-label="Tandai ${esc(o.nama)} sudah diserahkan" aria-pressed="${o.serah ? 'true' : 'false'}">${o.serah ? '✓' : ''}</button>
+    <div class="tx"><b>${esc(o.nama)}</b><small>${esc(o.id)} · ${esc(pcsOf(o))}</small></div>
+    <div class="rt"><span class="pill ${isLunas(o) ? 'p-Selesai' : 'p-Baru'}">${isLunas(o) ? 'Lunas' : 'Belum bayar'}</span><div style="margin-top:3px">${rp(o.total)}</div></div></div>`).join('');
+  $('#orders').innerHTML = h;
+}
+function remindText(){
+  const belum = orders.filter(o => o.status !== 'Batal' && !isLunas(o));
+  if(!belum.length) return '';
+  const L = ['Halo guys, pengingat bayar PO ' + (periode && periode !== 'ALL' ? periode : '') + ' ya 🙏', '', 'Yang belum bayar:'];
+  belum.forEach(o => L.push('• ' + o.nama + ' (' + rp(o.total) + ')'));
+  L.push('', 'Total: ' + rp(belum.reduce((s, o) => s + o.total, 0)), 'Bayar pas barang diterima ya. Makasih! 🙌');
+  return L.join('\n');
+}
+async function setSerah(id, val){
+  const o = orders.find(x => x.id === id); if(!o) return;
+  const old = !!o.serah; o.serah = val; renderOrders();
+  try{
+    const r = await api('adminSetSerah', {id, serah:val});
+    if(!r.ok){ o.serah = old; renderOrders(); toast(r.error || 'Gagal menyimpan'); }
+  }catch(e){ o.serah = old; renderOrders(); toast('Tidak bisa terhubung'); }
+}
 function renderOrders(){
+  $('#viewSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.view === ordView));
+  if(ordView === 'hari') return renderHari();
+  $('#chips').classList.remove('hidden');
   const perluCek = o => o.status === 'Baru' && o.bayar === 'QRIS - menunggu dicek';
   const belum = o => o.status === 'Baru';
   const match = {'Semua': () => true, 'Perlu dicek': perluCek, 'Belum lunas': belum, 'Lunas': isLunas};
@@ -526,6 +612,15 @@ $('#edl').addEventListener('click', e => { if(e.target.id === 'edl') closeEditOr
 
 /* ---- rekap ---- */
 let rekapText = '';
+function untungHtml(u){
+  if(!u || !u.items || !u.items.length) return '';
+  if(u.items.every(x => x.cost === null)) return `<div class="card"><h2>Untung</h2><div class="hint" style="margin:0">Isi "Modal per pcs" di tab Menu (rasa bomboloni dan risol) untuk melihat modal, untung, dan margin tiap menu.</div></div>`;
+  const rows = u.items.map(x => `<div class="tr"><span>${esc(x.name)}</span><span class="q">${x.margin === null ? 'belum ada modal' : x.margin + '%'}</span></div><div class="bar"><i style="width:${Math.max(0, Math.min(100, x.margin || 0))}%"></i></div>`).join('');
+  return `<div class="card"><h2>Untung${u.lengkap ? '' : ' (sementara)'}</h2>
+    <div class="stats" style="margin:6px 0 0"><div class="st"><small>Modal</small><b>${rp(u.modal)}</b></div><div class="st"><small>Untung</small><b>${rp(u.untung)}</b></div></div>
+    ${u.lengkap ? '' : `<div class="ewarn">Modal belum diisi untuk: ${esc(u.kurang.join(', '))}. Untung dihitung dari menu lain yang modalnya sudah diisi.</div>`}
+    <div class="mgn">${rows}</div></div>`;
+}
 async function loadRekap(){
   const r = await api('adminRekap', {periode});
   if(!r.ok){ if(/PIN/i.test(r.error||'')) return logout(); toast(r.error); return; }
@@ -537,6 +632,7 @@ async function loadRekap(){
       <div class="st"><small>Sudah lunas</small><b>${rp(r.terbayar)}</b></div>
       <div class="st"><small>Dibatalkan</small><b>${r.batal}</b></div>
     </div>
+    ${untungHtml(r.untung)}
     <div class="card"><h2>Bomboloni yang harus dibuat</h2>${r.rasa.map(row).join('')}
       <div class="tr sum"><span>Total bomboloni</span><span>${r.bombo} pcs</span></div></div>
     <div class="card"><h2>Risol</h2>${r.risol.map(row).join('')}
@@ -547,6 +643,64 @@ async function loadRekap(){
   r.risol.filter(x => x.qty).forEach(x => L.push(`- ${x.name}: ${x.qty}`)); L.push(`Total: ${r.risolTotal} pcs`);
   rekapText = L.join('\n');
 }
+
+/* ---- promo ---- */
+let pStyle = 'grup', pInit = false;
+async function loadPromo(){
+  if(!menuData){ await loadMenu(); if(!menuData){ toast('Menu belum bisa dimuat'); return; } }
+  if(!pInit){
+    pInit = true;
+    $('#pTutup').value = (settings && settings.tutup_teks) || '';
+    $('#pUrl').value = /^https?:/.test(location.origin) ? location.origin : 'https://po-jajanan-aji.vercel.app';
+  }
+  genPromo();
+}
+function genPromo(){
+  const M = menuData || {rasa:[], box:[], risol:[]};
+  const hide = $('#pHarga').checked, top = $('#pLink').checked, useBaru = $('#pBaru').checked;
+  const tutup = $('#pTutup').value.trim(), url = $('#pUrl').value.trim();
+  const risol = M.risol.filter(x => x.aktif !== false), rasa = M.rasa.filter(x => x.aktif !== false), box = M.box.filter(x => x.aktif !== false);
+  const strip = n => String(n).replace(/^risol\s+/i, '');
+  const mark = x => x.name + (useBaru && x.baru ? ' ✨' : '');
+  const baru = useBaru ? [...risol.filter(x => x.baru).map(x => x.name), ...rasa.filter(x => x.baru).map(x => 'Bomboloni ' + x.name)] : [];
+  const head = baru.length ? ['🚨 NEW VARIANT 🚨', '✨ ' + baru.join(' & ').toUpperCase() + ' sudah hadir! ✨'] : [];
+  const L = [];
+  if(top && url) L.push('👉 ' + url, '');
+  if(pStyle === 'status'){
+    if(head.length) L.push(...head);
+    L.push('OPEN PO Bomboloni & Risol 🍩');
+    if(tutup) L.push('🗓️ Tutup ' + tutup);
+    L.push('💳 Bayar QRIS / nanti pas terima');
+    if(!top && url) L.push('', 'Pesan: ' + url);
+  } else {
+    if(head.length) L.push(...head, '');
+    L.push(pStyle === 'teman' ? 'Guys, temen gue (Aji) lagi OPEN PO Bomboloni & Risol 🍩' : 'Guys, gua lagi OPEN PO Bomboloni & Risol 🍩');
+    if(tutup) L.push('🗓️ PO ditutup: ' + tutup);
+    L.push('');
+    if(rasa.length){
+      L.push('🍩 BOMBOLONI — donat Italia isi lumer yang empuk banget!', 'Rasa: ' + rasa.map(mark).join(', '));
+      if(!hide) box.forEach(b => L.push('• ' + b.name + ' (' + b.pcs + ' pcs): ' + rp(b.price)));
+      L.push('');
+    }
+    if(risol.length){
+      if(hide) L.push('🌯 RISOL — ' + risol.map(x => strip(x.name) + (useBaru && x.baru ? ' (NEW ✨)' : '')).join(', '));
+      else { L.push('🌯 RISOL'); risol.forEach(x => L.push('• ' + strip(x.name) + (useBaru && x.baru ? ' ✨' : '') + ': ' + rp(x.price) + ' / pcs')); }
+      L.push('');
+    }
+    L.push('📌 Rasa bebas dipilih, boleh campur!', '💳 Bayar sekarang via QRIS atau nanti pas barang diterima');
+    if(!top && url) L.push('', '👉 Pesan lewat link ini:', url);
+    L.push('', pStyle === 'teman' ? 'Cocok buat cemilan pas kelas 😋' : 'Makasih banyak! 🙌');
+  }
+  $('#pText').value = L.join('\n');
+}
+$('#pStyle').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ps]'); if(!b) return;
+  pStyle = b.dataset.ps; $('#pStyle').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); genPromo();
+});
+['#pHarga', '#pLink', '#pBaru'].forEach(s => $(s).addEventListener('change', genPromo));
+['#pTutup', '#pUrl'].forEach(s => $(s).addEventListener('input', genPromo));
+$('#pCopy').addEventListener('click', () => navigator.clipboard.writeText($('#pText').value).then(() => toast('Teks promo disalin ✓'), () => toast('Gagal menyalin')));
+$('#pWa').addEventListener('click', () => { window.open('https://wa.me/?text=' + encodeURIComponent($('#pText').value), '_blank', 'noopener'); });
 
 /* ---- semua PO (tanpa harga) ---- */
 let allTexts = [], openPO = null;
@@ -660,6 +814,8 @@ function openEdit(type, id){
   $('#mPrice').value = cur && cur.price !== undefined ? cur.price : '';
   $('#mPcs').value = cur && cur.pcs ? cur.pcs : '';
   $('#mKuota').value = cur && cur.kuota !== null && cur.kuota !== undefined ? cur.kuota : '';
+  $('#mModal').value = cur && cur.modal !== null && cur.modal !== undefined ? cur.modal : '';
+  $('#fModal').classList.toggle('hidden', type === 'box');
   $('#mColor').value = cur ? okColor(cur.color) : '#f4a3b8';
   $('#fSub').classList.toggle('hidden', type !== 'risol');
   $('#fPrice').classList.toggle('hidden', type === 'rasa');
@@ -712,6 +868,7 @@ async function saveEdit(){
     body.pcs = Number(p);
   }
   if(t !== 'box'){ const k = digits($('#mKuota').value); body.kuota = k === '' ? '' : Number(k); }
+  if(t !== 'box'){ const m = digits($('#mModal').value); body.modal = m === '' ? '' : Number(m); }
   if(t === 'rasa') body.color = $('#mColor').value;
   if(t !== 'box') body.baru = $('#mBaru').checked;
   if(t === 'risol'){
@@ -732,6 +889,7 @@ async function loadTab(){
   try{
     if(tab === 'orders') await loadOrders();
     else if(tab === 'rekap') await loadRekap();
+    else if(tab === 'promo') await loadPromo();
     else if(tab === 'all') await loadAll();
     else if(tab === 'menu') await loadMenu();
   }catch(e){ toast('Tidak bisa terhubung'); }
@@ -739,7 +897,7 @@ async function loadTab(){
 function setTab(t){
   tab = t;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  ['orders','rekap','all','menu','set'].forEach(k => $('#tab-' + k).classList.toggle('hidden', k !== t));
+  ['orders','rekap','promo','all','menu','set'].forEach(k => $('#tab-' + k).classList.toggle('hidden', k !== t));
   loadTab();
 }
 
@@ -755,7 +913,10 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[d
 $('#selPeriode').addEventListener('change', e => { periode = e.target.value; loadTab(); });
 $('#search').addEventListener('input', e => { q = e.target.value; renderOrders(); });
 $('#chips').addEventListener('click', e => { const b = e.target.closest('button[data-st]'); if(b){ statusFilter = b.dataset.st; renderOrders(); } });
+$('#viewSeg').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if(b){ ordView = b.dataset.view; renderOrders(); } });
 $('#orders').addEventListener('click', e => {
+  const sb = e.target.closest('button[data-serah]'); if(sb){ const o = orders.find(x => x.id === sb.dataset.serah); if(o) setSerah(o.id, !o.serah); return; }
+  const rb = e.target.closest('button[data-hari="remind"]'); if(rb){ const t = remindText(); if(!t) return toast('Semua sudah lunas'); navigator.clipboard.writeText(t).then(() => toast('Pengingat disalin ✓'), () => toast('Gagal menyalin')); return; }
   const b = e.target.closest('button[data-lunas]'); if(b) return setStatus(b.dataset.lunas, 'Lunas', null);
   const u = e.target.closest('button[data-undo]'); if(u) return setStatus(u.dataset.undo, 'Baru', null);
   const ee = e.target.closest('button[data-edit]'); if(ee) return openEditOrder(ee.dataset.edit);
